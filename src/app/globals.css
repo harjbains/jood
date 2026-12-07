@@ -1,8 +1,27 @@
 @import "tailwindcss";
+@import "@fullcalendar/react/skeleton.css";
+@import "@fullcalendar/react/themes/monarch/theme.css";
+@import "@fullcalendar/react/themes/monarch/palettes/blue.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f7fb;
+  --foreground: #0f172a;
+  --jood-navy: #132d69;
+  --jood-emerald: #16a34a;
+
+  /* Align FullCalendar v7 Monarch theme with Jood's Navy & Emerald identity */
+  --fc-monarch-primary: #132d69;
+  --fc-monarch-primary-over: #1b3c88;
+  --fc-monarch-primary-down: #0e2250;
+  --fc-monarch-selected: #132d69;
+  --fc-monarch-selected-foreground: #ffffff;
+  --fc-monarch-selected-over: #1b3c88;
+  --fc-monarch-selected-down: #0e2250;
+  --fc-monarch-tertiary: #16a34a;
+  --fc-monarch-tertiary-foreground: #ffffff;
+  --fc-monarch-tertiary-over: #15803d;
+  --fc-monarch-now: #16a34a;
+  --fc-monarch-outline: #2563eb;
 }
 
 @theme inline {
@@ -12,15 +31,41 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Custom Jood event presentation & automatic overlap highlighting */
+.jood-calendar-card .jood-fc-event {
+  border-radius: 0.5rem !important;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: box-shadow 120ms ease, transform 100ms ease;
+}
+
+.jood-calendar-card .jood-fc-event:hover {
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+}
+
+/* Remove extra inner padding on custom event content so the left adult bar sits flush */
+.jood-calendar-card .jood-fc-event > div {
+  padding: 0 !important;
+  height: 100%;
+}
+
+/* Critical: Same-adult double booking */
+.jood-calendar-card .jood-fc-event--conflict-critical {
+  outline: 2px solid #dc2626 !important;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18) !important;
+}
+
+/* Coverage alert: Both adults busy simultaneously */
+.jood-calendar-card .jood-fc-event--conflict-shared {
+  outline: 2px dashed #d97706 !important;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.16) !important;
 }

@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jood – Shared Family & Childcare Calendar (Prototype)
 
-## Getting Started
+Jood is a shared family and childcare calendar web application designed to help two adults coordinate commitments, spot scheduling overlaps early, and (in subsequent phases) exchange work-calendar events cleanly via ICS without exposing private personal information.
 
-First, run the development server:
+## Current Status: Phase 1 Complete
+
+- Shared responsive calendar for two adults (**Alex** & **Sam**) with distinct colours and filter pills.
+- **Day**, **Week**, and **Month** calendar views powered by FullCalendar.
+- Add, edit, delete, and drag/resize commitments (description, responsible adult, date, start/end time, optional notes).
+- **Automatic overlap detection** with visual indicators on events, an interactive Conflict Summary Banner, and live overlap warnings inside the Add/Edit form before saving:
+  - **Double-booked:** the same adult committed to two overlapping events.
+  - **Both adults busy:** simultaneous commitments across both adults (childcare coverage alert).
+- Pre-seeded with realistic current-week family and work commitments so the prototype is immediately usable.
+- Stable RFC 5545 event `uid` and `sequence` fields already generated and stored, ready for Phase 2 (ICS export) and Phase 3 (ICS import).
+
+---
+
+## Technology Stack
+
+- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **Calendar UI:** FullCalendar (`@fullcalendar/react`, `daygrid`, `timegrid`, `interaction`)
+- **Database & Auth:** Supabase (`@supabase/supabase-js`)
+- **Icons:** Lucide React
+- **Hosting:** Vercel (connected to the `jood` GitHub repository)
+
+---
+
+## Project Structure
+
+```text
+jood/
+├── supabase/
+│   ├── schema.sql               # PostgreSQL schema, triggers, and RLS policies
+│   └── seed.sql                 # Default household, two adults, and sample events
+├── src/
+│   ├── app/
+│   │   ├── globals.css          # Tailwind v4 and FullCalendar styling
+│   │   ├── layout.tsx           # Root layout and metadata
+│   │   └── page.tsx             # Main page entry
+│   ├── components/
+│   │   ├── JoodLogo.tsx         # Brand wordmark SVG
+│   │   ├── ConflictBanner.tsx   # Automatic overlap summary panel
+│   │   ├── EventModal.tsx       # Add / Edit / Delete modal with live overlap check
+│   │   └── JoodCalendarApp.tsx  # Main calendar workspace
+│   ├── lib/
+│   │   ├── constants.ts         # Default household and adult palette
+│   │   ├── date-utils.ts        # Local date/time helpers
+│   │   ├── overlaps.ts          # Overlap detection engine
+│   │   ├── sample-data.ts       # Realistic weekly sample data
+│   │   ├── events-repository.ts # Unified Supabase + Local Demo storage layer
+│   │   └── supabase/client.ts   # Optional Supabase browser client
+│   └── types/
+│       └── calendar.ts          # Shared TypeScript interfaces
+├── .env.example                 # Environment variable template (no secrets)
+└── README.md
+```
+
+---
+
+## Local Setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Run in Local Demo Mode (zero configuration)
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Without Supabase environment variables configured, Jood runs automatically in **Local Demo Mode** (persisting edits in `localStorage` and offering a **Reset Demo** button).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Connect Supabase (optional for Phase 1, recommended before deployment)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In the Supabase **SQL Editor**, run [`supabase/schema.sql`](./supabase/schema.sql), followed by [`supabase/seed.sql`](./supabase/seed.sql).
+3. Copy `.env.example` to `.env.local` and fill in your project credentials:
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+NEXT_PUBLIC_JOOD_HOUSEHOLD_ID=00000000-0000-4000-8000-000000000001
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Restart `npm run dev`. The header pill will switch to **Supabase Connected**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> **Security note:** Never commit `.env.local`, passwords, or Supabase `service_role` keys to Git.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Useful Commands
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local development server |
+| `npm run build` | Create production build & verify TypeScript |
+| `npm run lint` | Run ESLint checks |
+| `npm start` | Serve production build locally |
+
+---
+
+## Deployment (Vercel)
+
+Once reviewed and pushed to GitHub (`jood`):
+1. Import the `jood` GitHub repository in [Vercel](https://vercel.com).
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_JOOD_HOUSEHOLD_ID` in Vercel Project Settings → Environment Variables.
+3. Deploy — Vercel will automatically build and serve the Next.js application.
