@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Calendar, Clock, FileText, Trash2, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  Clock,
+  Download,
+  FileText,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   combineLocalDateTime,
   formatClockRange,
@@ -20,6 +28,7 @@ interface EventModalProps {
   onClose: () => void;
   onSave: (input: EventFormInput, editingEventId?: string) => Promise<void>;
   onDelete: (eventId: string) => Promise<void>;
+  onExport?: (event: JoodEvent) => void;
 }
 
 function buildDefaultForm(
@@ -60,6 +69,7 @@ export function EventModal({
   onClose,
   onSave,
   onDelete,
+  onExport,
 }: EventModalProps) {
   const [form, setForm] = useState<EventFormInput>(() =>
     buildDefaultForm(adults, editingEvent, initialSlot)
@@ -391,6 +401,37 @@ export function EventModal({
             >
               {error}
             </p>
+          )}
+
+          {/* Stable ICS UID & Export bar for saved events */}
+          {editingEvent && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-xs text-slate-600">
+              <div className="min-w-0 truncate">
+                <span className="font-medium text-slate-500">ICS UID: </span>
+                <code
+                  data-testid="event-uid-display"
+                  className="font-mono text-[11px] text-slate-700"
+                >
+                  {editingEvent.uid}
+                </code>
+                <span className="ml-2 rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                  Rev {editingEvent.sequence}
+                </span>
+              </div>
+              {onExport && (
+                <button
+                  type="button"
+                  onClick={() => onExport(editingEvent)}
+                  disabled={isSaving}
+                  data-testid="export-event-ics-button"
+                  title="Download this event as a standard .ics calendar file"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#132D69]/20 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#132D69] shadow-2xs hover:bg-[#132D69]/5 transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export .ics
+                </button>
+              )}
+            </div>
           )}
 
           {/* Footer Actions */}

@@ -1,17 +1,24 @@
-# Jood – Shared Family & Childcare Calendar (Prototype)
+# Jood – Shared Family & Childcare Calendar (Proof of Concept)
 
-Jood is a shared family and childcare calendar web application designed to help two adults coordinate commitments, spot scheduling overlaps early, and (in subsequent phases) exchange work-calendar events cleanly via ICS without exposing private personal information.
+Jood is a shared family and childcare calendar proof of concept demonstrating how two adults can coordinate commitments, spot scheduling overlaps early, and exchange calendar events cleanly via ICS without exposing private personal information.
 
-## Current Status: Phase 1 Complete
+## Current Status
 
+### Phase 1 – Shared Calendar (Complete)
 - Shared responsive calendar for two adults (**Alex** & **Sam**) with distinct colours and filter pills.
 - **Day**, **Week**, and **Month** calendar views powered by FullCalendar.
 - Add, edit, delete, and drag/resize commitments (description, responsible adult, date, start/end time, optional notes).
 - **Automatic overlap detection** with visual indicators on events, an interactive Conflict Summary Banner, and live overlap warnings inside the Add/Edit form before saving:
   - **Double-booked:** the same adult committed to two overlapping events.
   - **Both adults busy:** simultaneous commitments across both adults (childcare coverage alert).
-- Pre-seeded with realistic current-week family and work commitments so the prototype is immediately usable.
-- Stable RFC 5545 event `uid` and `sequence` fields already generated and stored, ready for Phase 2 (ICS export) and Phase 3 (ICS import).
+- Pre-seeded with realistic current-week family and work commitments in **Local Demo Mode**.
+
+### Phase 2 – ICS Export (Complete)
+- RFC 5545-compliant `.ics` export (`src/lib/ics-export.ts`) with strict `CRLF` line endings, text escaping, and 75-octet line folding.
+- Every Jood event maintains a **stable unique identifier (`UID`)** across edits and increments `SEQUENCE` on updates.
+- **Single-event export:** click any event and choose **Export `.ics`** inside the event modal (also displays the stable `UID` and revision).
+- **Filtered calendar export:** click **Export `.ics`** in the header bar to download the currently visible commitments (`All`, `Alex`, or `Sam`) as a single `.ics` file.
+- Private email addresses are never included in exported `.ics` files or family-facing views.
 
 ---
 
@@ -45,6 +52,7 @@ jood/
 │   ├── lib/
 │   │   ├── constants.ts         # Default household and adult palette
 │   │   ├── date-utils.ts        # Local date/time helpers
+│   │   ├── ics-export.ts        # RFC 5545 .ics export generator & download helper
 │   │   ├── overlaps.ts          # Overlap detection engine
 │   │   ├── sample-data.ts       # Realistic weekly sample data
 │   │   ├── events-repository.ts # Unified Supabase + Local Demo storage layer

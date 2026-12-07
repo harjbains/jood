@@ -18,6 +18,7 @@ import monarchTheme from "@fullcalendar/react/themes/monarch";
 import {
   AlertTriangle,
   Database,
+  Download,
   FileText,
   HardDrive,
   Plus,
@@ -36,6 +37,12 @@ import {
   updateEvent,
   updateEventTiming,
 } from "@/lib/events-repository";
+import {
+  buildCalendarIcs,
+  buildEventIcs,
+  buildIcsFilename,
+  downloadIcsFile,
+} from "@/lib/ics-export";
 import { buildEventConflictMap, detectOverlaps } from "@/lib/overlaps";
 import type {
   Adult,
@@ -293,6 +300,40 @@ export function JoodCalendarApp() {
     showToast("Sample week data restored");
   }, [showToast]);
 
+  const handleExportSingleEvent = useCallback(
+    (event: JoodEvent) => {
+      const adult = adultsById.get(event.adultId);
+      const icsContent = buildEventIcs(event, adult);
+      const filename = buildIcsFilename(event.title);
+      downloadIcsFile(icsContent, filename);
+      showToast(`Exported "${event.title}" (${filename})`);
+    },
+    [adultsById, showToast]
+  );
+
+  const handleExportCalendar = useCallback(() => {
+    if (filteredEvents.length === 0) {
+      showToast("No events to export in the current view");
+      return;
+    }
+    const activeAdult =
+      adultFilter === "all" ? undefined : adultsById.get(adultFilter);
+    const label = activeAdult
+      ? `jood-calendar-${activeAdult.displayName}`
+      : "jood-calendar-all";
+    const calName = activeAdult
+      ? `Jood Calendar – ${activeAdult.displayName}`
+      : "Jood Shared Calendar";
+    const icsContent = buildCalendarIcs(filteredEvents, adultsById, calName);
+    const filename = buildIcsFilename(label);
+    downloadIcsFile(icsContent, filename);
+    showToast(
+      `Exported ${filteredEvents.length} ${
+        filteredEvents.length === 1 ? "event" : "events"
+      } (${filename})`
+    );
+  }, [filteredEvents, adultFilter, adultsById, showToast]);
+
   const handleJumpToEvent = useCallback(
     (event: JoodEvent) => {
       const api = calendarRef.current?.getApi();
@@ -461,6 +502,18 @@ export function JoodCalendarApp() {
                 <span className="hidden sm:inline">Reset Demo</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={handleExportCalendar}
+              disabled={filteredEvents.length === 0}
+              data-testid="export-calendar-ics-button"
+              title="Export the currently visible commitments as an .ics file"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#132D69] hover:bg-slate-50 disabled:opacity-50 transition-colors"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export .ics</span>
+            </button>
 
             <button
               type="button"
@@ -652,6 +705,7 @@ export function JoodCalendarApp() {
           }}
           onSave={handleSaveEvent}
           onDelete={handleDeleteEvent}
+          onExport={handleExportSingleEvent}
         />
       )}
 
