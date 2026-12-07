@@ -1,5 +1,7 @@
 # Jood – Shared Family & Childcare Calendar (Proof of Concept)
 
+**Live Demo (GitHub Pages):** https://harjbains.github.io/jood/
+
 Jood is a shared family and childcare calendar proof of concept demonstrating how two adults can coordinate commitments, spot scheduling overlaps early, and exchange calendar events cleanly via ICS without exposing private personal information.
 
 ## Current Status
