@@ -1,0 +1,2 @@
+# Preserve strict RFC 5545 CRLF line endings for iCalendar files across OSes
+*.ics text eol=crlf
